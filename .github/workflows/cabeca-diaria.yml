@@ -1,0 +1,48 @@
+# Modelo para o repositório público `selo-testemunha` (Story 2.11, AD-28). O fundador
+# copia este arquivo para `.github/workflows/cabeca-diaria.yml` de lá, junto com
+# `ferramentas/gravar-cabeca.mjs`, e define a variável do repositório `SELO_ORIGEM`
+# (https://<host do Selo>, sem barra no fim). O Selo não tem credencial do GitHub: é a
+# Action que PUXA a cabeça; o token é o do próprio repositório, só para o commit.
+# Sem ação de terceiros (nada a fixar por SHA): clone e push com o git do runner.
+
+name: cabeca-diaria
+
+on:
+  schedule:
+    # 06:00 em São Paulo: depois da selagem das 00:05 e das retentativas do carimbo (~2 h).
+    - cron: '0 9 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cabeca-diaria
+  cancel-in-progress: false
+
+jobs:
+  puxar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Clonar este repositório
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+
+      - name: Puxar as cabeças dos últimos 7 dias (ontem e as que faltaram ou estavam sem carimbo)
+        working-directory: repo
+        env:
+          SELO_ORIGEM: ${{ vars.SELO_ORIGEM }}
+        run: |
+          dias=$(for n in 7 6 5 4 3 2 1; do TZ=America/Sao_Paulo date -d "$n days ago" +%F; done)
+          node ferramentas/gravar-cabeca.mjs "$SELO_ORIGEM" $dias > ../mensagem.txt
+
+      - name: Commit e push (só se algo mudou)
+        if: always()
+        working-directory: repo
+        run: |
+          git add cabecas 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git -c user.name='selo-testemunha' -c user.email='selo-testemunha@users.noreply.github.com' commit -q -F ../mensagem.txt
+          git push -q origin HEAD:main
