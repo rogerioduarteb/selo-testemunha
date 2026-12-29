@@ -1,0 +1,15 @@
+# Impressões (SHA-256) do conferir.mjs, o conferente que vai dentro de cada pacote do Selo LGPD.
+#
+# Para que serve: o conferente viaja junto com o que ele confere. Antes de confiar no resultado, compare a impressão
+# do arquivo que você recebeu com esta lista, que não veio no pacote.
+#   Linux ou Mac:  sha256sum conferir.mjs   (ou: shasum -a 256 conferir.mjs)
+#   Windows:       certutil -hashfile conferir.mjs SHA256
+# Se a impressão estiver em qualquer linha abaixo, o conferente é um dos feitos pelo Selo. Se não estiver, não use.
+#
+# Cada linha: o dia em que a versão foi feita e a impressão. A lista só cresce: pacote antigo leva o conferente da
+# época dele. Este arquivo é a cópia de pacotes/contrato/src/selagem/testemunha/conferentes.txt do Selo.
+
+2026-12-22  08966eddb0c68d644d01ad0e530c5d8d1519e30eb17e1798d38a8dbff76c7cba
+2026-12-22  49ffb75673b712926b0893f8d1781862d75e6391f8be3151d8da7d76ead57d60
+2026-12-23  09abc706c1a65da8056e44949fedb51b63398b85b90ac81b5692fc381479ddb8
+2026-12-29  8ad3fc04d5b5f2c62b303deb6f4e506c9ab93c56b601fb56ae6de1e1c5a41116
